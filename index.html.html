@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Khai Calculator Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #8b0000;
+      --gold: #c0392b;
+      --gold-light: #e74c3c;
+      --cream: #fff5f5;
+      --white: #ffffff;
+      --border: #f5c6c6;
+      --text: #2c2c2c;
+      --muted: #7a7a7a;
+      --success-bg: #fff0f0;
+      --success-text: #7b0000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    header {
+      background-color: var(--navy);
+      padding: 28px 32px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      font-size: 1.85rem;
+      letter-spacing: 0.04em;
+    }
+    header p {
+      color: #ffb3b3;
+      font-size: 0.88rem;
+      margin-top: 6px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 820px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 32px;
+    }
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 28px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: var(--navy); }
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* PANEL */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* CARD */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: 4px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* FORM ROW */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    input[type="number"], select {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 1rem;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: var(--cream);
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+      width: 100%;
+    }
+    input[type="number"]:focus, select:focus {
+      border-color: var(--navy);
+      background: #fff;
+    }
+
+    /* BUTTON */
+    .btn-convert {
+      display: inline-block;
+      background-color: var(--navy);
+      color: var(--white);
+      border: none;
+      padding: 12px 36px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 3px;
+      transition: background 0.2s;
+      margin-top: 4px;
+    }
+    .btn-convert:hover { background-color: #6b0000; }
+
+    /* RESULT */
+    .result-box {
+      background: var(--success-bg);
+      border: 1px solid #f5b3b3;
+      border-left: 4px solid #c0392b;
+      border-radius: 3px;
+      padding: 18px 22px;
+      margin-top: 22px;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #c0392b;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 6px;
+    }
+    .result-value {
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--success-text);
+      font-family: 'Playfair Display', serif;
+    }
+    .result-formula {
+      font-size: 0.82rem;
+      color: #a04040;
+      margin-top: 6px;
+    }
+
+    /* REFERENCE TABLE */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .ref-table thead tr {
+      background-color: var(--navy);
+      color: var(--white);
+    }
+    .ref-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+    }
+    .ref-table tbody tr:nth-child(even) { background: var(--cream); }
+    .ref-table tbody tr:hover { background: #f0ede4; }
+    .ref-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+    .badge-local {
+      background: #fff3cd;
+      color: #7a5800;
+      border: 1px solid #e6c96a;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--white);
+      margin-top: 40px;
+    }
+
+    @media (max-width: 560px) {
+      .form-row { grid-template-columns: 1fr; }
+      .tab-btn { padding: 10px 14px; font-size: 0.82rem; }
+      .card { padding: 22px 18px; }
+      header h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Khai Calculator Converter</h1>
+  <p>Panjang &nbsp;·&nbsp; Lebar &nbsp;·&nbsp; Luas &nbsp;·&nbsp; Termasuk Unit Tempatan Malaysia</p>
+</header>
+
+<main>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('panjang', this)">Panjang / Lebar</button>
+    <button class="tab-btn" onclick="switchTab('luas', this)">Luas</button>
+    <button class="tab-btn" onclick="switchTab('rujukan', this)">Jadual Rujukan</button>
+  </div>
+
+  <!-- ===== PANEL: PANJANG ===== -->
+  <div id="panel-panjang" class="panel active">
+    <div class="card">
+      <div class="card-title">Penukar Panjang &amp; Lebar</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="p-nilai">Nilai</label>
+          <input type="number" id="p-nilai" placeholder="Masukkan nilai..." min="0" step="any"/>
+        </div>
+        <div class="form-group">
+          <label for="p-dari">Daripada Unit</label>
+          <select id="p-dari">
+            <optgroup label="Unit SI / Antarabangsa">
+              <option value="km">Kilometer (km)</option>
+              <option value="m" selected>Meter (m)</option>
+              <option value="cm">Sentimeter (cm)</option>
+              <option value="mm">Milimeter (mm)</option>
+            </optgroup>
+            <optgroup label="Unit Imperial">
+              <option value="mi">Batu / Mile (mi)</option>
+              <option value="yd">Ela / Yard (yd)</option>
+              <option value="ft">Kaki / Feet (ft)</option>
+              <option value="in">Inci / Inch (in)</option>
+            </optgroup>
+            <optgroup label="Unit Tempatan Malaysia">
+              <option value="depa">Depa</option>
+              <option value="hasta">Hasta</option>
+              <option value="jengkal">Jengkal</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="p-kepada">Kepada Unit</label>
+          <select id="p-kepada">
+            <optgroup label="Unit SI / Antarabangsa">
+              <option value="km">Kilometer (km)</option>
+              <option value="m">Meter (m)</option>
+              <option value="cm">Sentimeter (cm)</option>
+              <option value="mm">Milimeter (mm)</option>
+            </optgroup>
+            <optgroup label="Unit Imperial">
+              <option value="mi">Batu / Mile (mi)</option>
+              <option value="yd">Ela / Yard (yd)</option>
+              <option value="ft" selected>Kaki / Feet (ft)</option>
+              <option value="in">Inci / Inch (in)</option>
+            </optgroup>
+            <optgroup label="Unit Tempatan Malaysia">
+              <option value="depa">Depa</option>
+              <option value="hasta">Hasta</option>
+              <option value="jengkal">Jengkal</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <button class="btn-convert" onclick="tukarPanjang()">Tukar</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="p-result">
+        <div class="result-label">Keputusan</div>
+        <div class="result-value" id="p-output">—</div>
+        <div class="result-formula" id="p-formula"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: LUAS ===== -->
+  <div id="panel-luas" class="panel">
+    <div class="card">
+      <div class="card-title">Penukar Luas</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="l-nilai">Nilai</label>
+          <input type="number" id="l-nilai" placeholder="Masukkan nilai..." min="0" step="any"/>
+        </div>
+        <div class="form-group">
+          <label for="l-dari">Daripada Unit</label>
+          <select id="l-dari">
+            <optgroup label="Unit SI / Antarabangsa">
+              <option value="km2">Kilometer Persegi (km²)</option>
+              <option value="m2" selected>Meter Persegi (m²)</option>
+              <option value="cm2">Sentimeter Persegi (cm²)</option>
+              <option value="ha">Hektar (ha)</option>
+            </optgroup>
+            <optgroup label="Unit Imperial">
+              <option value="mi2">Batu Persegi (mi²)</option>
+              <option value="ac">Ekar / Acre (ac)</option>
+              <option value="ft2">Kaki Persegi (ft²)</option>
+              <option value="in2">Inci Persegi (in²)</option>
+            </optgroup>
+            <optgroup label="Unit Tempatan Malaysia">
+              <option value="relong">Relong</option>
+              <option value="orlong">Orlong</option>
+              <option value="jemba">Jemba</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="l-kepada">Kepada Unit</label>
+          <select id="l-kepada">
+            <optgroup label="Unit SI / Antarabangsa">
+              <option value="km2">Kilometer Persegi (km²)</option>
+              <option value="m2">Meter Persegi (m²)</option>
+              <option value="cm2">Sentimeter Persegi (cm²)</option>
+              <option value="ha">Hektar (ha)</option>
+            </optgroup>
+            <optgroup label="Unit Imperial">
+              <option value="mi2">Batu Persegi (mi²)</option>
+              <option value="ac" selected>Ekar / Acre (ac)</option>
+              <option value="ft2">Kaki Persegi (ft²)</option>
+              <option value="in2">Inci Persegi (in²)</option>
+            </optgroup>
+            <optgroup label="Unit Tempatan Malaysia">
+              <option value="relong">Relong</option>
+              <option value="orlong">Orlong</option>
+              <option value="jemba">Jemba</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <button class="btn-convert" onclick="tukarLuas()">Tukar</button>
+        </div>
+      </div>
+
+      <div class="result-box" id="l-result">
+        <div class="result-label">Keputusan</div>
+        <div class="result-value" id="l-output">—</div>
+        <div class="result-formula" id="l-formula"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PANEL: RUJUKAN ===== -->
+  <div id="panel-rujukan" class="panel">
+    <div class="card">
+      <div class="card-title">Jadual Rujukan — Panjang &amp; Lebar</div>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Unit</th><th>Bersamaan dengan (Meter)</th><th>Nota</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 Kilometer (km)</td><td>1,000 m</td><td></td></tr>
+          <tr><td>1 Meter (m)</td><td>1 m</td><td></td></tr>
+          <tr><td>1 Sentimeter (cm)</td><td>0.01 m</td><td></td></tr>
+          <tr><td>1 Milimeter (mm)</td><td>0.001 m</td><td></td></tr>
+          <tr><td>1 Batu / Mile (mi)</td><td>1,609.344 m</td><td></td></tr>
+          <tr><td>1 Ela / Yard (yd)</td><td>0.9144 m</td><td></td></tr>
+          <tr><td>1 Kaki / Feet (ft)</td><td>0.3048 m</td><td></td></tr>
+          <tr><td>1 Inci / Inch (in)</td><td>0.0254 m</td><td></td></tr>
+          <tr><td>1 Depa <span class="badge-local">Tempatan</span></td><td>≈ 1.8288 m</td><td>6 kaki; digunakan di Semenanjung Malaysia</td></tr>
+          <tr><td>1 Hasta <span class="badge-local">Tempatan</span></td><td>≈ 0.4572 m</td><td>18 inci; ukuran siku ke hujung jari</td></tr>
+          <tr><td>1 Jengkal <span class="badge-local">Tempatan</span></td><td>≈ 0.2286 m</td><td>9 inci; rentangan ibu jari ke jari kelingking</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Jadual Rujukan — Luas</div>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Unit</th><th>Bersamaan dengan (m²)</th><th>Nota</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 km²</td><td>1,000,000 m²</td><td></td></tr>
+          <tr><td>1 Hektar (ha)</td><td>10,000 m²</td><td></td></tr>
+          <tr><td>1 Meter Persegi (m²)</td><td>1 m²</td><td></td></tr>
+          <tr><td>1 Sentimeter Persegi (cm²)</td><td>0.0001 m²</td><td></td></tr>
+          <tr><td>1 Batu Persegi (mi²)</td><td>2,589,988.11 m²</td><td></td></tr>
+          <tr><td>1 Ekar / Acre (ac)</td><td>4,046.856 m²</td><td></td></tr>
+          <tr><td>1 Kaki Persegi (ft²)</td><td>0.0929 m²</td><td></td></tr>
+          <tr><td>1 Inci Persegi (in²)</td><td>0.000645 m²</td><td></td></tr>
+          <tr><td>1 Relong <span class="badge-local">Tempatan</span></td><td>≈ 14,164.5 m²</td><td>≈ 3.5 ekar; ukuran tanah padi di Malaysia/Brunei</td></tr>
+          <tr><td>1 Orlong <span class="badge-local">Tempatan</span></td><td>≈ 2,023.43 m²</td><td>½ ekar; digunakan di Sabah &amp; Sarawak</td></tr>
+          <tr><td>1 Jemba <span class="badge-local">Tempatan</span></td><td>≈ 3.344 m²</td><td>1 depa × 1 depa; ukuran peribumi tradisional</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Khai Calculator Converter &nbsp;·&nbsp; Nilai unit tempatan adalah anggaran tradisional yang digunakan secara umum.
+</footer>
+
+<script>
+  // ─── UNIT KE METER (PANJANG) ───────────────────────────────────────────
+  const panjangKeMeter = {
+    km: 1000, m: 1, cm: 0.01, mm: 0.001,
+    mi: 1609.344, yd: 0.9144, ft: 0.3048, in: 0.0254,
+    depa: 1.8288, hasta: 0.4572, jengkal: 0.2286
+  };
+  const namaUnit = {
+    km: 'km', m: 'm', cm: 'cm', mm: 'mm',
+    mi: 'mi', yd: 'yd', ft: 'ft', in: 'in',
+    depa: 'depa', hasta: 'hasta', jengkal: 'jengkal',
+    km2: 'km²', m2: 'm²', cm2: 'cm²', ha: 'ha',
+    mi2: 'mi²', ac: 'ac', ft2: 'ft²', in2: 'in²',
+    relong: 'relong', orlong: 'orlong', jemba: 'jemba'
+  };
+
+  // ─── UNIT KE M² (LUAS) ────────────────────────────────────────────────
+  const luasKeM2 = {
+    km2: 1e6, m2: 1, cm2: 0.0001, ha: 10000,
+    mi2: 2589988.11, ac: 4046.856, ft2: 0.092903, in2: 0.00064516,
+    relong: 14164.5, orlong: 2023.43, jemba: 3.344
+  };
+
+  function formatAngka(n) {
+    if (n === 0) return '0';
+    if (Math.abs(n) < 0.0001 || Math.abs(n) >= 1e10)
+      return n.toExponential(4);
+    return parseFloat(n.toPrecision(8)).toLocaleString('ms-MY', {maximumFractionDigits: 6});
+  }
+
+  function tukarPanjang() {
+    const nilai = parseFloat(document.getElementById('p-nilai').value);
+    const dari = document.getElementById('p-dari').value;
+    const kepada = document.getElementById('p-kepada').value;
+    const box = document.getElementById('p-result');
+
+    if (isNaN(nilai) || nilai < 0) {
+      box.classList.remove('show');
+      alert('Sila masukkan nilai yang sah (≥ 0).');
+      return;
+    }
+
+    const meter = nilai * panjangKesMeter(dari);
+    const keputusan = meter / panjangKesMeter(kepada);
+
+    document.getElementById('p-output').textContent =
+      formatAngka(keputusan) + ' ' + namaUnit[kepada];
+    document.getElementById('p-formula').textContent =
+      formatAngka(nilai) + ' ' + namaUnit[dari] + ' = ' +
+      formatAngka(keputusan) + ' ' + namaUnit[kepada];
+    box.classList.add('show');
+  }
+
+  function panjangKesMeter(unit) { return panjangKeMeter[unit] || 1; }
+
+  function tukarLuas() {
+    const nilai = parseFloat(document.getElementById('l-nilai').value);
+    const dari = document.getElementById('l-dari').value;
+    const kepada = document.getElementById('l-kepada').value;
+    const box = document.getElementById('l-result');
+
+    if (isNaN(nilai) || nilai < 0) {
+      box.classList.remove('show');
+      alert('Sila masukkan nilai yang sah (≥ 0).');
+      return;
+    }
+
+    const m2 = nilai * luasKeM2[dari];
+    const keputusan = m2 / luasKeM2[kepada];
+
+    document.getElementById('l-output').textContent =
+      formatAngka(keputusan) + ' ' + namaUnit[kepada];
+    document.getElementById('l-formula').textContent =
+      formatAngka(nilai) + ' ' + namaUnit[dari] + ' = ' +
+      formatAngka(keputusan) + ' ' + namaUnit[kepada];
+    box.classList.add('show');
+  }
+
+  // ─── TAB SWITCHER ─────────────────────────────────────────────────────
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const ap = document.querySelector('.panel.active');
+      if (ap.id === 'panel-panjang') tukarPanjang();
+      else if (ap.id === 'panel-luas') tukarLuas();
+    }
+  });
+</script>
+
+</body>
+</html>
